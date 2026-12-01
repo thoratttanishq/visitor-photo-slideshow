@@ -1,0 +1,8 @@
+{
+  "name": "visitor-photo-slideshow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A consent-first visitor photo slideshow for a shared display",
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "engines": { "node": ">=20" }
+}
