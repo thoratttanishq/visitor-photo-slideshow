@@ -23,6 +23,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (req.method === 'GET' && url.pathname === '/api/visitors') {
     const rows = read().filter(r => r.consent && r.photos.length).map(publicVisitor);
+    res.setHeader('cache-control', 'no-store');
     return send(res, 200, rows);
   }
   if (req.method === 'POST' && url.pathname === '/api/uploads') {
