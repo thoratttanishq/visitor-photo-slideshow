@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
     return send(res, 200, rows);
   }
   if (req.method === 'POST' && url.pathname === '/api/uploads') {
-    let raw = ''; req.on('data', chunk => { raw += chunk; if (raw.length > 12 * 1024 * 1024) req.destroy(); });
+    let raw = ''; req.on('data', chunk => { raw += chunk; if (raw.length > 110 * 1024 * 1024) req.destroy(); });
     req.on('end', () => {
       try {
         const body = JSON.parse(raw);
@@ -40,6 +40,8 @@ const server = http.createServer((req, res) => {
           if (!match || match[1] !== item.type) throw new Error('A photo could not be read. Please choose it again.');
           const bytes = Buffer.from(match[2], 'base64');
           if (!bytes.length || bytes.length > maxBytes) throw new Error('Each photo must be smaller than 8 MB.');
+          const validSignature = item.type === 'image/png' ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) : item.type === 'image/jpeg' ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 : bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP';
+          if (!validSignature) throw new Error('The selected file does not match its image type.');
           const file = `${crypto.randomUUID()}${allowed.get(item.type)}`;
           fs.writeFileSync(path.join(uploadDir, file), bytes, { flag: 'wx' });
           return { file, addedAt: new Date().toISOString() };
