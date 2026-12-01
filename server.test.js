@@ -41,6 +41,12 @@ test('matches repeat visitors by normalized name and preserves both photos', asy
   assert.equal(visitors.length, 1);
   assert.equal(visitors[0].photos.length, 2);
   assert.match((await fetch(`${base}${visitors[0].photos[0].url}`)).headers.get('content-type'), /image\/png/);
+  assert.equal((await fetch(`${base}/api/visitors`)).headers.get('cache-control'), 'no-store');
+});
+test('serves the app shell and rejects missing or traversal paths', async () => {
+  assert.match(await (await fetch(`${base}/`)).text(), /Gather/);
+  assert.equal((await fetch(`${base}/not-a-file`)).status, 404);
+  assert.equal((await fetch(`${base}/photos/..%2Fvisitors.json`)).status, 404);
 });
 test('accepts separate concurrent visitor uploads', async () => {
   const results = await Promise.all([upload('Mira'), upload('Sam')]);
