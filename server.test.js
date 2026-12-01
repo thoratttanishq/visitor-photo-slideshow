@@ -17,7 +17,8 @@ before(async () => {
   throw new Error('Server did not start');
 });
 after(() => { child?.kill(); fs.rmSync(temp, { recursive: true, force: true }); });
-const photo = { type: 'image/png', data: `data:image/png;base64,${Buffer.from('sample image').toString('base64')}` };
+const pngStub = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), Buffer.from('sample image')]);
+const photo = { type: 'image/png', data: `data:image/png;base64,${pngStub.toString('base64')}` };
 async function upload(name, consent = true, photos = [photo]) {
   const response = await fetch(`${base}/api/uploads`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, consent, photos }) });
   return { response, body: await response.json() };
@@ -28,6 +29,7 @@ test('requires a non-empty name and explicit consent', async () => {
 });
 test('rejects unsupported types, oversized images, and batches above ten', async () => {
   assert.equal((await upload('Visitor', true, [{ type: 'image/gif', data: 'data:image/gif;base64,YQ==' }])).response.status, 400);
+  assert.match((await upload('Visitor', true, [{ type: 'image/png', data: 'data:image/png;base64,YQ==' }])).body.error, /match its image type/);
   const large = { type: 'image/png', data: `data:image/png;base64,${Buffer.alloc(8 * 1024 * 1024 + 1).toString('base64')}` };
   assert.equal((await upload('Visitor', true, [large])).response.status, 400);
   assert.equal((await upload('Visitor', true, Array(11).fill(photo))).response.status, 400);
