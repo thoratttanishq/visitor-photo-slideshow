@@ -21,6 +21,8 @@ The wall and display are public to anyone with network access. Consent is requir
 
 ## Validation and tests
 
+Run `npm test` for automated checks of consent, identity matching, file validation, concurrent submissions, and safe routes. See [TEST_PLAN.md](TEST_PLAN.md) for the remaining browser/display checklist.
+
 Only JPEG, PNG, and WebP uploads are accepted; each photo is limited to 8 MB, with at most 10 photos per request. The server validates content type and base64 payload, and generates safe random filenames. Manual checks and outcomes are recorded in [TEST_PLAN.md](TEST_PLAN.md). Run `npm test` for the server-side test suite.
 
 ## Deployment
